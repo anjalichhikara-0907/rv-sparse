@@ -244,18 +244,16 @@ rvsp_status_t rvsp_spgemm_csr_scalar_f64_raw(int32_t a_rows, int32_t a_cols, int
         {
             int32_t col = touched[i];
 
-            // Entries that numerically cancel to zero are not stored.
-            if (acc[col] != 0.0)
-            {
-                c_col_idx[dst] = col;
-                c_values[dst] = acc[col];
-                dst++;
-            }
+            // Entries that cancel to zero stay in C as structural zeros,
+            // as in the FP32 path, so C's structure depends only on A and B.
+            c_col_idx[dst] = col;
+            c_values[dst] = acc[col];
+            dst++;
 
             mark[col] = 0;
         }
 
-        // Symbolic counts are an upper bound since cancellation can shrink rows.
+        // Every touched column is stored, so this equals the symbolic count.
         c_row_ptr[row + 1] = dst;
     }
 
