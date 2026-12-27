@@ -416,16 +416,16 @@ static rvsp_status_t numeric_emit_pass_f64(
     for (int32_t i = 0; i < touched_count; i++) {
       const int32_t col = touched[i];
 
-      if (acc[col] != 0.0) {
-        if (RVSP_UNLIKELY(dst >= row_capacity_end)) {
-          clear_f64_workspace(acc, mark, touched, touched_count);
-          return RVSP_ERROR_INVALID_ARGUMENT;
-        }
-
-        c_col_idx[dst] = col;
-        c_values[dst] = acc[col];
-        dst++;
+      // Entries that cancel to zero stay in C as structural zeros,
+      // as in the FP32 path, so C's structure depends only on A and B.
+      if (RVSP_UNLIKELY(dst >= row_capacity_end)) {
+        clear_f64_workspace(acc, mark, touched, touched_count);
+        return RVSP_ERROR_INVALID_ARGUMENT;
       }
+
+      c_col_idx[dst] = col;
+      c_values[dst] = acc[col];
+      dst++;
 
       mark[col] = 0;
     }
